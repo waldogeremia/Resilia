@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESIL-IA · La saga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;800&family=Literata:ital,opsz,wght@1,7..72,400;1,7..72,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: esperanzada, archivística, humana; ficción especulativa con datos reales.
+   IDEA: el sitio es el archivo que Lumen guardó "con la fecha de hoy": una transmisión recuperada.
+   PICTURE: la portada real del libro flotando sobre el mosaico de cuadrados azules de la propia tapa.
+   COLOUR and TYPE: hueso, cobalto y un ocre puntual (los de la tapa); Urbanist geométrica + Literata itálica para las voces.
+   LAYOUT: bandas a lo ancho; la línea de tiempo en cobalto pleno; tarjetas que se voltean, consola y test. */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe9df,#0c1d29);--paper:light-dark(#f8f4ec,#122a3a);--ink:light-dark(#14232d,#ece5d8);--soft:light-dark(#4d5a62,#a9b6bd);
+--blue:light-dark(#1b5d86,#2f78a8);--blue2:light-dark(#2e7fb3,#4c97c7);--deep:light-dark(#123f5c,#08263a);--ochre:light-dark(#c9780f,#eba23e);--line:light-dark(#d6cdbd,#24465c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Urbanist,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+a{color:inherit}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0 0 .4em;font-weight:800}
+h2{font-size:clamp(32px,4.4vw,50px)}h3{font-size:22px;line-height:1.2}
+p{margin:0 0 1em;max-width:66ch}
+.band{padding:clamp(40px,6vw,96px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.kicker{font-weight:600;color:var(--ochre);font-size:15px;margin-bottom:10px;display:block}
+.voice{font-family:Literata,Georgia,serif;font-style:italic}
+button,input{font:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 22px;border-radius:999px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ochre);outline-offset:3px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px)}
+.brand{font-weight:800;font-size:20px;text-decoration:none;flex:none}
+.brand b{color:var(--ochre)}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.links a{flex:none;text-decoration:none;font-size:15px;font-weight:500;padding:10px 12px;border-radius:999px;color:var(--soft)}
+.links a:hover{color:var(--ink);background:var(--paper)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,72px);align-items:center;max-width:1240px;margin:0 auto;padding:clamp(32px,5vw,72px) max(5vw,16px) clamp(48px,6vw,90px)}
+.stamp{display:inline-flex;gap:10px;align-items:center;font-size:14px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 14px;margin-bottom:22px;background:var(--paper)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ochre);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.hero h1{font-size:clamp(64px,10vw,132px);letter-spacing:-.02em;line-height:.9;margin-bottom:8px}
+.hero h1 span{color:var(--blue2)}
+.sub{font-size:clamp(22px,2.6vw,30px);font-weight:500;margin-bottom:22px}
+.hero .voice{font-size:clamp(19px,2vw,23px);border-left:3px solid var(--ochre);padding-left:18px;margin:0 0 28px;max-width:34ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.cover{position:relative;aspect-ratio:1/1.05;display:grid;place-items:center}
+.tile{position:absolute;background:var(--blue);opacity:.85;border-radius:4px}
+.cover img{position:relative;width:min(78%,420px);border-radius:6px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.08);transform:rotate(-3deg);transition:transform .6s}
+.cover:hover img{transform:rotate(0) scale(1.02)}
+/* libro */
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:start}
+.triad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.triad div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.triad b{display:block;font-size:22px;color:var(--blue2)}
+.frag{background:var(--deep);color:#f3ede2;border-radius:22px;padding:clamp(24px,3vw,40px);position:relative}
+.frag blockquote{margin:0;font-family:Literata,Georgia,serif;font-style:italic;font-size:clamp(20px,2.2vw,26px);line-height:1.4;min-height:7.5em;transition:opacity .4s}
+.frag cite{display:block;margin-top:14px;font-style:normal;color:#e9b86e;font-size:15px}
+.fragnav{display:flex;gap:8px;margin-top:20px}
+.fragnav button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer;font-size:18px}
+/* timeline */
+.tl{background:var(--deep);color:#f1ebdf}
+.tl .kicker{color:#e9b86e}.tl p{color:#cbd8df}
+.eras{display:flex;gap:8px;overflow-x:auto;margin:26px 0 22px;padding-bottom:4px}
+.eras button{flex:none;min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#f1ebdf;cursor:pointer;font-weight:600}
+.eras button[aria-selected=true]{background:#f1ebdf;color:#0f3550;border-color:#f1ebdf}
+.track{height:6px;background:rgba(255,255,255,.15);border-radius:6px;position:relative;margin-bottom:28px}
+.track i{position:absolute;inset:0 auto 0 0;background:#e9b86e;border-radius:6px;transition:width .6s}
+.era{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px)}
+.era .yrs{font-size:clamp(40px,6vw,72px);font-weight:800;line-height:1;color:#e9b86e}
+.chap{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.chap li{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 16px}
+.chap small{display:block;color:#9fc3da;font-size:14px}
+/* personajes */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:26px}
+.card{perspective:1200px;min-height:290px}
+.inner{position:relative;height:100%;min-height:290px;transition:transform .7s;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:20px;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--paper)}
+.back{transform:rotateY(180deg);background:var(--blue);color:#fff;border-color:transparent}
+.face h3{margin-bottom:2px}.face .meta{font-size:14px;color:var(--soft);margin-bottom:12px}
+.back .meta{color:#d4e6f2}
+.face p{font-size:16px;margin-bottom:auto}
+.face button{margin-top:14px;align-self:flex-start;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-weight:600;font-size:15px}
+.ini{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--bg);color:var(--blue2);margin-bottom:12px;border:1px solid var(--line)}
+.warn{font-size:15px;color:var(--soft)}
+/* secretos */
+.console{background:#0a1822;color:#cfe6f3;border-radius:20px;padding:clamp(20px,3vw,32px);margin:26px 0;border:1px solid #1d3b4f}
+.console .log{font-family:ui-monospace,Menlo,monospace;font-size:15px;min-height:3.2em;color:#9fd0ee;white-space:pre-wrap}
+.console form{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.console input{flex:1 1 220px;min-height:48px;border-radius:12px;border:1px solid #2b5470;background:#0f2433;color:#fff;padding:10px 14px;font-size:16px}
+.prog{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:15px}
+.bar{flex:1;height:8px;border-radius:8px;background:#1b3546;overflow:hidden}.bar i{display:block;height:100%;background:#e9b86e;transition:width .6s}
+.secrets{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.sec{border-radius:16px;padding:18px;border:1px dashed var(--line);background:var(--paper)}
+.sec.locked h3{color:var(--soft)}.sec.locked p{filter:blur(5px);user-select:none}
+.sec .hint{font-size:14px;color:var(--ochre);font-weight:600}
+.sec.open{border-style:solid;border-color:var(--blue2)}
+/* real o ficcion */
+.game{margin-top:48px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center}
+.who{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:26px;text-align:center}
+.who .name{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin:6px 0}
+.who .ctx{color:var(--soft);font-size:16px;min-height:3em}
+.who .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.verdict{min-height:3.2em;margin-top:14px;font-weight:600}
+.ok{color:var(--blue2)}.bad{color:var(--ochre)}
+/* quiz */
+.quiz{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,36px);margin-top:26px;max-width:820px}
+.q{font-size:clamp(20px,2.2vw,25px);font-weight:600;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;min-height:52px;padding:12px 18px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px}
+.opts button:hover{border-color:var(--blue2)}
+.qstep{font-size:14px;color:var(--soft);margin-bottom:8px}
+.res h3{font-size:clamp(28px,3vw,36px);color:var(--blue2)}
+/* saga */
+.saga{background:var(--blue);color:#fff}
+.saga .kicker{color:#ffd28f}.saga p{color:#e2eef6}
+.vols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.vol{border-radius:20px;padding:24px;min-height:280px;display:flex;flex-direction:column;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22)}
+.vol.now{background:#f3ede2;color:#14232d}.vol.now p{color:#3b4a53}
+.vol .tag{font-size:14px;font-weight:600;margin-bottom:auto;color:#ffd28f}.vol.now .tag{color:var(--blue)}
+.vol h3{font-size:clamp(30px,3vw,40px);margin:18px 0 6px;letter-spacing:.02em}
+.vol.sealed h3{filter:blur(.6px)}
+.vol p{font-size:16px;margin:0}
+.seal{margin-top:16px;font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#bcd9ec}
+/* autor */
+.autor{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px);align-items:start}
+.badge{background:var(--deep);color:#f1ebdf;border-radius:22px;padding:28px}
+.badge .big{font-size:clamp(34px,4vw,48px);font-weight:800;line-height:1}
+.badge ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;font-size:16px}
+.badge li{border-top:1px solid rgba(255,255,255,.15);padding-top:10px}
+/* transmisiones */
+.tx{text-align:center}
+.tx p{margin-inline:auto}
+.tx .ctas{justify-content:center;margin-top:18px}
+.note{font-size:15px;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);font-size:15px;color:var(--soft);text-align:center}
+@media(max-width:900px){.hero,.grid2,.era,.game,.autor{grid-template-columns:minmax(0,1fr)}.vols{grid-template-columns:minmax(0,1fr)}.cover{aspect-ratio:auto;padding:20px 0}}
+@media(max-width:600px){.triad{grid-template-columns:minmax(0,1fr)}.links{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#inicio">RESIL<b>-</b>IA</a>
+  <div class="links">
+    <a href="#libro">El libro</a><a href="#transicion">La transición</a><a href="#personajes">Personajes</a><a href="#secretos">Secretos</a><a href="#test">Test 2030</a><a href="#saga">La saga</a><a href="#autor">El autor</a>
+  </div>
+</div></nav>
+
+<header class="hero" id="inicio">
+  <div>
+    <div class="stamp"><span class="dot"></span><span>Archivo recuperado de la memoria de Lumen · guardado el <b id="hoy">día de hoy</b></span></div>
+    <h1>RESIL<span>-IA</span></h1>
+    <div class="sub">La gran transición · Una novela de ideas para el siglo que ya comenzó</div>
+    <p class="voice">«Esta es la historia de cómo sobrevivimos a nosotros mismos».</p>
+    <div class="ctas"><a class="btn" href="#libro">Abrir el archivo</a><a class="btn ghost" href="#secretos">Buscar los secretos</a></div>
+  </div>
+  <div class="cover" id="cover" aria-hidden="true"><img src="portada.jpg" alt="Tapa de RESIL-IA: manos entrelazadas sobre un mosaico azul"></div>
+</header>
+
+<section class="band" id="libro" style="background:var(--paper);border-block:1px solid var(--line)">
+  <div class="wrap grid2">
+    <div>
+      <span class="kicker">Libro I de la saga</span>
+      <h2>No hay Terminator. Tampoco utopía de revista.</h2>
+      <p>Entre 2024 y 2037, una especie que tardó millones de años en aprender a caminar erguida tiene que reinventar en menos de veinte casi todo lo que sabía sobre trabajar, aprender, gobernar, amar y darle sentido a su vida. A eso se le llama <b>la Gran Transición</b>.</p>
+      <p>RESIL-IA sigue a una adolescente de Córdoba que no sabe para qué estudiar, a un redactor de Buenos Aires desplazado por un algoritmo, a una contadora de Madrid que vuelve a las aulas a los cincuenta, a un programador de Ghana que se reinventa, y a una inteligencia artificial que hace las preguntas correctas en el momento justo.</p>
+      <div class="triad">
+        <div><b>Ficticios</b>los personajes</div>
+        <div><b>Reales</b>los datos</div>
+        <div><b>Universales</b>las emociones</div>
+      </div>
+    </div>
+    <div class="frag" aria-live="polite">
+      <span class="kicker" style="color:#e9b86e">Fragmentos del archivo</span>
+      <blockquote id="fq"></blockquote>
+      <cite id="fc"></cite>
+      <div class="fragnav"><button id="fprev" aria-label="Fragmento anterior">←</button><button id="fnext" aria-label="Fragmento siguiente">→</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tl" id="transicion">
+  <div class="wrap">
+    <span class="kicker">2024 → 2037</span>
+    <h2>Cuatro partes, trece años, una sola pregunta</h2>
+    <p>La Revolución Industrial tardó ochenta años en transformar el mercado laboral. En el mundo de RESIL-IA, la revolución de la IA tardó ocho. Recorré la transición etapa por etapa.</p>
+    <div class="eras" role="tablist" id="eras"></div>
+    <div class="track"><i id="trk"></i></div>
+    <div class="era" id="era"></div>
+  </div>
+</section>
+
+<section class="band" id="personajes">
+  <div class="wrap">
+    <span class="kicker">Las vidas de la transición</span>
+    <h2>Conocelos antes de que el mundo cambie</h2>
+    <p class="warn">Cada tarjeta muestra a su personaje al comienzo de la historia. El botón de «Ver su destino» revela cómo terminan: tiene spoilers.</p>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="band" id="secretos" style="background:var(--paper);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <span class="kicker">Archivos clasificados</span>
+    <h2>Lo que Lumen escondió entre las páginas</h2>
+    <p>El libro tiene pistas cruzadas, ecos y guiños que se pierden en una primera lectura. Escribí una palabra clave en la consola para desclasificar cada archivo. Si te trabás, cada tarjeta tiene una pista.</p>
+    <div class="console">
+      <div class="log" id="log">LUMEN v.2035 › Conexión establecida. Esperando palabra clave…</div>
+      <form id="cform" autocomplete="off"><input id="cin" placeholder="Escribí una palabra clave (por ejemplo, un nombre o un lugar)" aria-label="Palabra clave"><button class="btn" type="submit">Desclasificar</button></form>
+      <div class="prog"><span id="pcount">0 de 7</span><div class="bar"><i id="pbar" style="width:0"></i></div></div>
+    </div>
+    <div class="secrets" id="secrets"></div>
+
+    <div class="game" id="realidad">
+      <div>
+        <span class="kicker">Juego</span>
+        <h2>¿Persona real o personaje?</h2>
+        <p>RESIL-IA mezcla pensadores que existen con investigadores, políticos y filósofos inventados para la historia. Las citas de unos y las teorías de otros conviven en las mismas páginas. ¿Los distinguís?</p>
+        <p class="note" id="gscore">Puntaje: 0 de 0</p>
+      </div>
+      <div class="who">
+        <div class="note" id="gidx"></div>
+        <div class="name" id="gname"></div>
+        <div class="ctx" id="gctx"></div>
+        <div class="row" id="grow"><button class="btn" data-a="real">Existe</button><button class="btn ghost" data-a="ficcion">Personaje del libro</button></div>
+        <div class="verdict" id="gver" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="test">
+  <div class="wrap">
+    <span class="kicker">Test</span>
+    <h2>¿Qué clase de trabajador serías en 2030?</h2>
+    <p>En el libro, la socióloga Carolina Mendes divide la fuerza laboral de la transición en cinco grupos. Respondé cuatro preguntas y descubrí en cuál te ubicaría.</p>
+    <div class="quiz" id="quiz" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band saga" id="saga">
+  <div class="wrap">
+    <span class="kicker">La saga</span>
+    <h2>RESIL-IA es el primer archivo. Hay más.</h2>
+    <p>Lumen guardó otros expedientes. Se van a abrir de a uno, a medida que salgan las nuevas publicaciones.</p>
+    <div class="vols">
+      <article class="vol now"><span class="tag">Disponible · Primera edición 2026</span><h3>RESIL-IA</h3><p>La gran transición. 2024–2037: cómo una generación sin manual de instrucciones aprendió a escribirlo.</p></article>
+      <article class="vol sealed"><span class="tag">Expediente sellado</span><h3>VIERNES</h3><p>Lumen todavía no autoriza su apertura.</p><div class="seal">ESTADO › desencriptando…</div></article>
+      <article class="vol sealed"><span class="tag">Expediente sellado</span><h3>MARTES</h3><p>Hay una pista escondida en RESIL-IA. Buscala en los archivos clasificados.</p><div class="seal">ESTADO › en espera</div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="autor">
+  <div class="wrap autor">
+    <div class="badge">
+      <span class="kicker" style="color:#e9b86e">El autor</span>
+      <div class="big">Waldo Geremía</div>
+      <p style="color:#cbd8df;margin-top:8px">Córdoba, Argentina</p>
+      <ul>
+        <li>Ingeniero electricista-electrónico, magíster en Tecnología Educativa y MBA</li>
+        <li>Director de Ingeniería Informática y de la Licenciatura en Negocios Digitales, Universidad Blas Pascal</li>
+        <li>Profesor de IA Aplicada</li>
+        <li>Investigador principal del proyecto Gemelo Digital Docente</li>
+        <li>Consultor en transformación digital, speaker y facilitador</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Un ingeniero que escribe ficción para decir lo que los informes no alcanzan a nombrar</h2>
+      <p>Waldo Geremía trabaja donde se cruzan la pedagogía, la tecnología y la prospectiva. Diseña programas de formación en IA para directivos, docentes y profesionales en transición, siempre con la misma convicción: el verdadero desafío no es técnico sino humano. No se trata de cómo usar las herramientas, sino de quiénes queremos ser mientras las usamos.</p>
+      <p>RESIL-IA nació de conversaciones reales: con estudiantes que no saben para qué estudiar, con docentes que sienten que el suelo se mueve, con profesionales que reinventan su identidad a mitad de carrera. Y de una certeza: la literatura especulativa puede llegar antes que el diagnóstico.</p>
+      <p class="voice" style="font-size:20px">«Este libro es para quienes llegan al futuro sin manual de instrucciones».</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tx" id="transmisiones" style="background:var(--paper);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <span class="kicker">Transmisiones de Lumen</span>
+    <h2>Enterate cuando se abra el próximo expediente</h2>
+    <p id="txtext">La lista de transmisiones abre con el lanzamiento del próximo libro de la saga. Mientras tanto, volvé a este archivo: los expedientes sellados cambian de estado a medida que se acercan las nuevas publicaciones.</p>
+    <div class="ctas" id="txctas"><button class="btn" id="share">Copiar el enlace para compartir</button></div>
+    <p class="note" id="sharemsg" aria-live="polite"></p>
+  </div>
+</section>
+
+<footer>RESIL-IA · La gran transición · © 2026 Waldo Geremía · Una obra de ficción especulativa basada en datos reales.</footer>
+
+<script>
+{
+/* Configuración: completar cuando haya lista de suscripción o tienda */
+const CONFIG={suscripcion:"",compra:""};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={};try{store=JSON.parse(localStorage.getItem('resilia')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('resilia',JSON.stringify(store))}catch(e){}};
+
+/* fecha de hoy: "el hoy de quien lee" */
+try{$('#hoy').textContent=new Date().toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+
+/* mosaico de la tapa */
+const cov=$('#cover');
+[[4,8,22,18],[62,2,30,22],[70,60,26,30],[0,64,18,26],[30,78,24,16],[82,30,14,20]].forEach(([l,t,w,h],i)=>{const d=document.createElement('i');d.className='tile';d.style.cssText=`left:${l}%;top:${t}%;width:${w}%;height:${h}%;${i%2?'background:var(--blue2);opacity:.55':''}`;cov.prepend(d)});
+cov.querySelectorAll('.tile')[2].style.background='var(--ochre)';
+
+/* fragmentos */
+const F=[
+["Los personajes son ficticios. Los datos son reales. Las emociones, universales.","Prólogo, una carta desde 2035"],
+["Puedo hacer mucho de lo que hacés. No puedo ser vos.","Respuesta de una IA a Martín Solano, 2025"],
+["Si no existen todavía, nadie tiene ventaja sobre vos. Todos empezamos de cero.","Lumen, a Kiara"],
+["La vida se estudia toda.","La abuela Carmen"],
+["La IA nos dio el contexto. La chispa la pusieron los chicos. Mi trabajo fue no apagarla.","El profesor Marcos, Tucumán, 2033"],
+["La tecnología no elige. La tecnología amplifica.","Capítulo 15"],
+["Resulta que la experiencia no era el problema. Era el activo.","Valentina, Madrid"],
+["Era un buen día para empezar.","Epílogo: una mañana en 2037"]];
+let fi=0;const showF=()=>{$('#fq').textContent='«'+F[fi][0]+'»';$('#fc').textContent='— '+F[fi][1]};
+$('#fnext').onclick=()=>{fi=(fi+1)%F.length;showF()};$('#fprev').onclick=()=>{fi=(fi-1+F.length)%F.length;showF()};showF();
+
+/* línea de tiempo */
+const E=[
+{t:"Prólogo",y:"2035",n:"Una carta desde el futuro",d:"Un archivo encontrado en la memoria de Lumen, la IA que gestiona el metabolismo urbano de Rosario. Fue guardado con una fecha imposible: la del día en que lo leés.",c:[["Prólogo","Una carta desde 2035"]],w:4},
+{t:"Parte I",y:"2024–2028",n:"El mundo que se fue",d:"Las máquinas aprenden a escribir y nadie está preparado para la velocidad. Llegan los despidos que no figuran en ninguna estadística, y una adolescente se hace la pregunta más lúcida de su generación.",c:[["Capítulo 1","Cuando las máquinas aprendieron a escribir"],["Capítulo 2","El gran despido invisible"],["Capítulo 3","Las grietas del modelo educativo"],["Capítulo 4","Kiara tiene diecisiete años y no sabe para qué estudiar"]],w:30},
+{t:"Parte II",y:"2028–2031",n:"El colapso del orden viejo",d:"El invierno de 2029 rompe algo. Los gobiernos legislan lo que no comprenden, aparecen los centauros y los desplazados, y millones se preguntan quiénes son si ya no son lo que hacen.",c:[["Capítulo 5","El invierno del trabajo"],["Capítulo 6","Gobernar lo que no se comprende"],["Capítulo 7","Los centauros y los desplazados"],["Capítulo 8","Identidad en el tiempo de las máquinas"]],w:55},
+{t:"Parte III",y:"2031–2034",n:"La arquitectura del nuevo mundo",d:"El valor se corre de la eficiencia al significado. Nace una escuela que por fin distingue qué delegar y qué atesorar, y un Estado que admite que aprende junto a sus ciudadanos.",c:[["Capítulo 9","La economía del significado"],["Capítulo 10","La nueva escuela"],["Capítulo 11","El Estado que aprende"],["Capítulo 12","Vínculos humanos en la era post-digital"]],w:78},
+{t:"Parte IV",y:"2034–2037",n:"Resiliencia como proyecto colectivo",d:"Cuarenta y dos países firman el Pacto de Génova. Los Centros de Transición demuestran que la reconversión funciona cuando hay compañía y dignidad. Y vuelve la pregunta de las dos de la mañana.",c:[["Capítulo 13","El Pacto de Génova y la Renta Básica Universal"],["Capítulo 14","La segunda oportunidad"],["Capítulo 15","¿Qué nos hace únicamente humanos?"]],w:94},
+{t:"Epílogo",y:"2037",n:"Una mañana en Córdoba",d:"Mate, pan de horno de leña y un nuevo grupo de adultos esperando en el Centro de Transición. El mundo no es perfecto, pero eligió no rendirse.",c:[["Epílogo","Una mañana en 2037"]],w:100}];
+$('#eras').innerHTML=E.map((e,i)=>`<button role="tab" aria-selected="false" data-i="${i}">${e.t} · ${e.y}</button>`).join('');
+const showE=i=>{const e=E[i];document.querySelectorAll('#eras button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));$('#trk').style.width=e.w+'%';
+$('#era').innerHTML=`<div><div class="yrs">${e.y}</div><h3 style="font-size:28px;margin-top:12px">${e.n}</h3><p>${e.d}</p></div><ul class="chap">${e.c.map(c=>`<li><small>${c[0]}</small>${c[1]}</li>`).join('')}</ul>`};
+$('#eras').onclick=ev=>{const b=ev.target.closest('button');if(b)showE(+b.dataset.i)};showE(1);
+
+/* personajes */
+const P=[
+["Kiara Vásquez","17 años · 2026","Tiene una beca potencial para estudiar Comunicación Social y un problema que nadie sabe resolverle: no sabe para qué estudiar. No es flojera. Es lucidez.","2035 · 28 años","Se convierte en diseñadora de experiencias educativas y termina formando a adultos en reconversión en un Centro de Transición de Córdoba."],
+["Lumen","Inteligencia artificial","IA de propósito general. Le hace a Kiara la pregunta que le cambia la perspectiva: si el 70% de los empleos de 2035 no existen todavía, ¿eso te paraliza o te libera?","El archivo","Es en su memoria donde aparece el libro, guardado con la fecha de quien lo lee. ¿Narradora, testigo o algo más?"],
+["Martín Solano","42 años · Buenos Aires, 2025","Redactor creativo en una agencia. Lo «reestructuran» y le ofrecen revisar textos de IA por el 40% de su sueldo. Esa noche le pregunta a una IA si puede reemplazarlo.","2035","Da talleres de escritura narrativa en Villa Devoto. Descubre que lo que la gente necesitaba no era escribir bien, sino ser escuchada."],
+["Valentina","51 años · Madrid","Contadora. Le ofrecen la jubilación anticipada, pero tiene tres hijos en la universidad. Se anota en un curso de análisis de datos rodeada de chicos que le dicen «profe».","La transición lograda","Trabaja como auditora de modelos de IA: detecta cuándo los algoritmos financieros son sesgados. Sus veinte años de experiencia resultaron ser su activo."],
+["Kwame","28 años · Ghana","Aprendió Python durante dos años y llegó al mercado cuando ya pedían otra cosa. Decide no rendirse y enseñar diseño de prompts a mayores y a niños de su ciudad.","La transición lograda","Se convierte en arquitecto de sistemas de IA local para pequeñas empresas y organizaciones comunitarias africanas, en sus idiomas y con sus datos."],
+["Rafael Moreno","37 años · diseñador","Uno de los cuatro diseñadores que quedaron afuera cuando Daniela, la centauro, demostró que podía hacer sola el trabajo de cinco. No la odia. La entiende. Pero eso no paga el alquiler.","La transición lograda","Abre un taller de serigrafía manual: diseña con IA e imprime a mano. Le dice «diseño aumentado artesanal» y le pagan cuatro veces más."],
+["Andrea Torres","Docente de historia · Medellín","Dieciocho años de aula. Un alumno de quince le entrega un ensayo demasiado perfecto y le responde con honestidad: «Lo co-escribí con IA. ¿Está mal?».","La pregunta abierta","Esa noche le pregunta a la IA si su trabajo puede ser reemplazado. La respuesta es que no. Lo que no sabe es si el sistema piensa lo mismo."],
+["Diego","14 años · Tucumán, 2033","Odia la historia hasta que Tura, la IA de aula, le pide comparar la crisis de 1929 con la que vivió su familia cuando su papá perdió el trabajo.","Ese día","Llega con tres páginas escritas a mano y provoca la clase más intensa que el profesor Marcos vio en veinte años."]];
+$('#cards').innerHTML=P.map((p,i)=>`<div class="card" id="c${i}"><div class="inner">
+<div class="face"><div class="ini">${p[0][0]}</div><h3>${p[0]}</h3><div class="meta">${p[1]}</div><p>${p[2]}</p><button data-f="${i}">Ver su destino</button></div>
+<div class="face back"><h3>${p[0]}</h3><div class="meta">${p[3]}</div><p>${p[4]}</p><button data-f="${i}">Volver</button></div></div></div>`).join('');
+$('#cards').onclick=e=>{const b=e.target.closest('button');if(b)$('#c'+b.dataset.f).classList.toggle('flip')};
+
+/* secretos */
+const S=[
+{k:["lumen"],t:"Lumen está en dos lugares",h:"Pista: el nombre de la IA que guardó el libro.",x:"En el prólogo, Lumen gestiona el metabolismo urbano de Rosario y es la IA en cuya memoria aparece el libro. En el capítulo 4, Lumen es la IA de la escuela de Kiara. ¿Es la misma inteligencia, que acompañó a Kiara desde los diecisiete años y después guardó su historia?"},
+{k:["martes"],t:"Un martes de marzo",h:"Pista: un día de la semana… y un título.",x:"Diego recibe la tarea que le cambia la relación con la historia «un martes de marzo de 2033». MARTES es también el nombre de uno de los próximos libros de la saga. Anotalo."},
+{k:["hoy","fecha","carta"],t:"La fecha imposible",h:"Pista: ¿cuándo fue guardado este archivo?",x:"El prólogo dice que el archivo fue guardado «con la fecha de hoy. No el hoy de quien escribe, sino el tuyo». Por eso este sitio muestra arriba de todo la fecha del día en que lo visitás. Es una carta escrita en 2026 que llega desde 2035."},
+{k:["anonimo","anónimo","2031"],t:"Una cita que todavía no se dijo",h:"Pista: el autor del tercer epígrafe.",x:"El libro abre con tres epígrafes. Dos son de Einstein y de William Gibson. El tercero, «Resiliencia no es volver a ser lo que eras. Es convertirte en lo que necesitas ser», está firmado por «Anónimo, 2031». Es una cita del futuro."},
+{k:["pan","silva","panaderia","panadería"],t:"El pan como hilo",h:"Pista: un oficio que aparece al principio y al final.",x:"En 2026, Luciana, traductora en Lima, deja su especialidad y vuelve a un emprendimiento de panificados. En 2037, el libro termina con el olor a pan del horno de leña del abuelo Silva. Lo primero que se pierde y lo último que queda es algo hecho con las manos."},
+{k:["cordoba","córdoba","mate"],t:"El final vuelve a casa",h:"Pista: la ciudad donde termina todo.",x:"El prólogo está firmado en Córdoba, en 2026. Y el epílogo encuentra a Kiara en Córdoba, la ciudad que eligió «después de años de ir y venir», preparando mate a las seis de la mañana. El libro empieza y termina en el mismo lugar, separado por once años."},
+{k:["centauro","centauros","ajedrez","kasparov"],t:"De dónde salen los centauros",h:"Pista: un juego de tablero, 1997.",x:"El término viene del ajedrez: después de que Deep Blue venciera a Kasparov, los mejores resultados en torneos mixtos no los lograban las IA más potentes, sino humanos con una muy buena forma de colaborar con ellas. La idea organiza toda la Parte II."}];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+store.open=store.open||[];
+const renderS=()=>{$('#secrets').innerHTML=S.map((s,i)=>{const o=store.open.includes(i);return `<div class="sec ${o?'open':'locked'}"><h3>${o?s.t:'Archivo '+(i+1)+' · clasificado'}</h3><p>${o?s.x:'Contenido protegido por Lumen hasta que encuentres la palabra clave correcta para este archivo.'}</p>${o?'':`<div class="hint">${s.h}</div>`}</div>`}).join('');
+const n=store.open.length;$('#pcount').textContent=n+' de '+S.length;$('#pbar').style.width=(n/S.length*100)+'%'};
+renderS();
+$('#cform').onsubmit=e=>{e.preventDefault();const v=norm($('#cin').value);if(!v)return;
+const i=S.findIndex(s=>s.k.some(k=>norm(k)===v));const log=$('#log');
+if(i<0)log.textContent='LUMEN › «'+$('#cin').value.slice(0,40)+'» no abre ningún archivo. Probá con otra palabra.';
+else if(store.open.includes(i))log.textContent='LUMEN › Ese archivo ya estaba abierto: «'+S[i].t+'».';
+else{store.open.push(i);save();renderS();log.textContent='LUMEN › Archivo desclasificado: «'+S[i].t+'».'+(store.open.length===S.length?'\nLUMEN › Abriste todos los archivos. Ya estás listo para el próximo expediente.':'')}
+$('#cin').value=''};
+
+/* real o ficción */
+const G=[
+["Fei-Fei Li","Abre el capítulo 1: «La inteligencia artificial no es inteligencia artificial. Es inteligencia amplificada».","real"],
+["Marcus Webb","Investigador de Oxford que, según el prólogo, acuñó el término «Gran Transición» en 2026.","ficcion"],
+["Amara Diallo","Investigadora del Brookings que bautiza el «gran despido invisible».","ficcion"],
+["Erik Brynjolfsson","Economista del MIT citado al inicio del capítulo 2.","real"],
+["Carolina Mendes","Socióloga brasileña que clasifica a los trabajadores en cinco grupos, de los Centauros a los Desconectados.","ficcion"],
+["Kate Raworth","Autora de Doughnut Economics, citada en el capítulo 9.","real"],
+["James Liu","Economista que en 2031 publica «La economía del significado».","ficcion"],
+["Sherry Turkle","«Nunca fuimos tan conectados y nunca nos sentimos tan solos».","real"],
+["Anna-Liisa Mäkinen","Primera ministra que en 2032 admite: «Estamos aprendiendo junto con ustedes».","ficcion"],
+["Boris Cyrulnik","Su definición de resiliencia abre el capítulo 14.","real"],
+["Tendai Mwangi","Filósofo que escribe «Ser en el tiempo de las máquinas».","ficcion"],
+["Guy Standing","Defensor de la renta básica, citado en el capítulo del Pacto de Génova.","real"]];
+let gi=0,ok=0,tot=0,lock=false;
+const showG=()=>{const g=G[gi];$('#gidx').textContent='Nombre '+(gi+1)+' de '+G.length;$('#gname').textContent=g[0];$('#gctx').textContent=g[1];$('#gver').textContent='';lock=false};
+$('#grow').onclick=e=>{const b=e.target.closest('button');if(!b||lock)return;lock=true;const g=G[gi];tot++;const hit=b.dataset.a===g[2];if(hit)ok++;
+const v=$('#gver');v.className='verdict '+(hit?'ok':'bad');v.textContent=(hit?'¡Bien! ':'No. ')+(g[2]==='real'?g[0]+' es una persona real citada en el libro.':g[0]+' es un personaje creado para la novela.');
+$('#gscore').textContent='Puntaje: '+ok+' de '+tot;
+setTimeout(()=>{gi=(gi+1)%G.length;if(gi===0){$('#gver').textContent='Ronda completa: '+ok+' de '+tot+'. Empieza otra vuelta.';ok=0;tot=0;setTimeout(showG,1800)}else showG()},1900)};
+showG();
+
+/* test 2030 */
+const Q=[
+["Una IA empieza a hacer la mitad de tu trabajo. ¿Qué hacés primero?",["Aprendo a dirigirla hasta que trabaje para mí","Me concentro en la parte que ninguna máquina puede hacer: el vínculo con las personas","Sigo con lo mío: alguien tiene que estar en el terreno","Me anoto en un curso y empiezo de nuevo"]],
+["¿Qué te enorgullece más al final del día?",["Haber resuelto en una hora lo que antes llevaba una semana","Que alguien se haya sentido escuchado","Que todo funcionó y nada se rompió","Haber aprendido algo que ayer no sabía"]],
+["Te ofrecen un año de licencia paga para formarte. ¿Qué estudiás?",["Arquitectura de agentes de IA","Algo artesanal o de cuidado: cerámica, acompañamiento, docencia","Prefiero quedarme, ¿quién va a cubrir mi puesto?","Algo completamente distinto de lo que hago hoy"]],
+["¿Qué frase del libro te representa?",["«Humanos con máquinas contra humanos sin máquinas»","«La imperfección como forma de presencia»","«Alguien tiene que mantener el mundo andando»","«La vida se estudia toda»"]]];
+const R=[
+["Centauro","Trabajás con la IA como una extensión de vos. No delegás tu juicio: lo ampliás. Hacés buenas preguntas, detectás límites y decidís con responsabilidad. En el mundo de RESIL-IA sos el 20% más demandado, y también cargás con una pregunta incómoda: ¿quién se queda con la productividad que generás?"],
+["Artesano del significado","Tu valor está en lo que nace de lo humano: cuidar, enseñar, crear para otros. Cuando la eficiencia se vuelve abundante, lo significativo se vuelve escaso. En la economía de 2031, lo tuyo vale más justamente porque no se puede copiar."],
+["Operador","Sos quien sostiene lo que todavía no se automatizó, por razones técnicas o porque nadie más sabe hacerlo. Sos el 35% de la fuerza laboral de la transición. El desafío: no esperar a que el cambio llegue a tu puesto para empezar a moverte."],
+["Reconvirtiendo","Estás en movimiento. Como Valentina o Kwame, entendiste que la experiencia no es el problema sino el activo. El libro lo dice claro: la reconversión funciona cuando hay compañía y dignidad, no solo buenos contenidos."]];
+let qi=0,sc=[0,0,0,0];
+const showQ=()=>{const z=$('#quiz');if(qi<Q.length){z.innerHTML=`<div class="qstep">Pregunta ${qi+1} de ${Q.length}</div><div class="q">${Q[qi][0]}</div><div class="opts">${Q[qi][1].map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}</div>`}
+else{const m=sc.indexOf(Math.max(...sc));store.quiz=m;save();z.innerHTML=`<div class="res"><div class="qstep">Tu clase en 2030</div><h3>${R[m][0]}</h3><p>${R[m][1]}</p><p class="note">Los cinco grupos, incluidos los Desconectados, aparecen en el capítulo 5 del libro.</p><button class="btn ghost" id="again">Hacer el test otra vez</button></div>`}};
+$('#quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='again'){qi=0;sc=[0,0,0,0];showQ();return}sc[+b.dataset.o]++;qi++;showQ()};
+showQ();
+
+/* transmisiones */
+if(CONFIG.suscripcion){$('#txtext').textContent='Dejá tu correo y Lumen te avisa cuando se abra el próximo expediente de la saga.';$('#txctas').insertAdjacentHTML('afterbegin',`<a class="btn" href="${esc(CONFIG.suscripcion)}" target="_blank" rel="noopener">Recibir las transmisiones</a>`)}
+if(CONFIG.compra){document.querySelector('.vol.now').insertAdjacentHTML('beforeend',`<a class="btn" style="margin-top:16px;align-self:flex-start" href="${esc(CONFIG.compra)}" target="_blank" rel="noopener">Conseguir el libro</a>`)}
+$('#share').onclick=async()=>{const m=$('#sharemsg');try{await navigator.clipboard.writeText(location.href.split('#')[0]);m.textContent='Enlace copiado. Pasalo a quien necesite este mapa.'}catch(e){m.textContent='No pude copiarlo automáticamente: copiá la dirección desde la barra del navegador.'}};
+}
+</script>
+</body>
+</html>
